@@ -1,7 +1,14 @@
 import { Dispatch, SetStateAction } from 'react';
 import TopNavBar from './TopNavBar';
+import { demoProperties } from '@/lib/demo-properties';
 
-export default function TenantPropertyDetail({ setStep }: { setStep: Dispatch<SetStateAction<number>> }) {
+interface TenantPropertyDetailProps {
+  setStep: Dispatch<SetStateAction<number>>;
+  propertyId?: string | null;
+}
+
+export default function TenantPropertyDetail({ setStep, propertyId }: TenantPropertyDetailProps) {
+  const property = demoProperties.find(p => p.id === propertyId) || demoProperties[0];
   return (
     <div className="bg-[#f9f9f9] text-[#1a1c1c] font-sans min-h-screen overflow-x-hidden selection:bg-[#6b38d4] selection:text-white">
       {/* TopNavBar */}
@@ -20,15 +27,17 @@ export default function TenantPropertyDetail({ setStep }: { setStep: Dispatch<Se
           </nav>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6">
             <div>
-              <h1 className="font-display text-[24px] md:text-[32px] md:text-[40px] leading-[40px] md:leading-[48px] font-bold mb-2">Kontrakan Petak Melati</h1>
+              <h1 className="font-display text-[24px] md:text-[32px] md:text-[40px] leading-[40px] md:leading-[48px] font-bold mb-2">{property.name}</h1>
               <div className="flex items-center gap-2 text-[#7b7486]">
                 <span className="material-symbols-outlined text-[14px] md:text-[18px]">location_on</span>
-                <span className="font-sans text-[14px] md:text-[16px]">Cikarang, Bekasi</span>
+                <span className="font-sans text-[14px] md:text-[16px]">{property.city}</span>
               </div>
             </div>
             <div className="flex flex-wrap gap-3">
-              <span className="bg-[#008644] text-[#f6fff3] px-4 py-1 border-[3px] border-[#1a1c1c] font-sans font-bold text-[14px] uppercase">Tersedia</span>
-              <span className="bg-[#fcdf46] text-[#726200] px-4 py-1 border-[3px] border-[#1a1c1c] font-sans font-bold text-[14px]">Lantai 1</span>
+              <span className={`px-4 py-1 border-[3px] border-[#1a1c1c] font-sans font-bold text-[14px] uppercase ${property.status === 'full' ? 'bg-[#ffdad6] text-[#93000a]' : 'bg-[#008644] text-[#f6fff3]'}`}>
+                {property.status === 'full' ? 'Penuh' : 'Tersedia'}
+              </span>
+              <span className="bg-[#fcdf46] text-[#726200] px-4 py-1 border-[3px] border-[#1a1c1c] font-sans font-bold text-[14px] capitalize">{property.type}</span>
             </div>
           </div>
         </div>
@@ -36,19 +45,19 @@ export default function TenantPropertyDetail({ setStep }: { setStep: Dispatch<Se
         {/* Bento Image Gallery */}
         <section className="grid grid-cols-1 md:grid-cols-4 grid-rows-2 gap-4 md:gap-6 h-[400px] md:h-[600px] mb-16 overflow-hidden">
           <div className="md:col-span-2 md:row-span-2 border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] overflow-hidden group">
-            <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Kontrakan Interior" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhoURyizAp2fYzyiKaWPET_HVZWIbgaR8SbczqJs_iibTgji-7_99g88lQx4TB6gUwJkO9WQ_f-5_oJZohC7MnUv-FGQ7SxlRdAkiFIv8QrR1mkwHEZ-bINpFlF6zCmulzDXd1FeWYYyNkDmWGHds2KAl82nOyh2DZxODPrweIvAcu5HwlvoXo2SpRaY6-xCe7C6t1Q64L60vrWDE9VKGc6-UvTIlBO7X4Xf8GNexCce_pz--xr9JR77NVOOdVMQZj9XkSj-DzSxWn"/>
+            <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Kontrakan Interior" src={property.coverPhoto}/>
           </div>
           <div className="hidden md:block border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] overflow-hidden group">
-            <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Kitchen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZ0cMPN72nNZxZN0vP4yLgQLzAvKQaMppH0yZELf4jsDmCmYjRpAcYGCiQsJr3DsykYRodUsahCxJ_3az3bo3cknt5dFd9yBop81CJd5Uj_fSCkdaFOIQMX-mlhEMYbx2jpsRJpJOe9T_wxMhOrxYAzm7QC3pdcthb9wI9laG-LFMDxpUuRrnxPte1odVh4UF3RGRbOYx_l36GDYPM0gIcs8ric-UpjNGEoxK8_h3I4DU4KMFoYEKZsKlm2G1Y7QYoP2pHEsHgIau6"/>
+            <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Detail 1" src={property.photos[0] || property.coverPhoto}/>
           </div>
           <div className="hidden md:block border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] overflow-hidden group">
-            <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Bathroom" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3dVRYDEJ_ca6RkBr-YovNW35hPxkZsUp8CbIqrnVqFrKAaDO1OCjO_7YSiqI3MdUuhczI4bY3eZiU8p4SmDzZ_fMXregaQzy2G3MjSma7gm2SEvIoCtl1uauwuDWLl0ISvZQU9mSpOIUpVc3Nr7p5CTg0DQP26_Z7kkPn4bI_8qUBi0L2OedZvU1SR1f0g2GFcut4inGo4Kduwx8zuDV4uY8EZzKja7ZXM7f1fP-aLxeaejiJm79xoRYKkD4fijEsioCE2niNPLxC"/>
+            <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Detail 2" src={property.photos[1] || property.coverPhoto}/>
           </div>
           <div className="hidden md:block md:col-span-2 border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] overflow-hidden group relative">
-            <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Bedroom" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqqH-MbTiX1_gpQo3Hq4ssPqBPoCDD1UJCcQCtR-QCGgPTeVsP32-BhoV_TA4ACbW3Q_jNZcqkbCLSYSgZxEiBecYLWA711_cPtJm0GuUTEuoPyBkzR-wnKsS6Gj2-vsPUNCMCnlc4yrcJP8DXQU5TQ4pc5JmAE-yM79CcMNlVGX_ryx0t-bn5FHhaK16mE6-w09Z0kvU8RC05sZHvBWWDV8gtzT2xbq8RviyplKpGyc87w1dktf3eAfDqiIdh0sbeQJrv1q2kCVeB"/>
+            <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Detail 3" src={property.photos[2] || property.coverPhoto}/>
             <button className="absolute bottom-6 right-6 bg-white border-[3px] border-[#1a1c1c] px-4 py-2 font-sans font-bold text-[14px] shadow-[2px_2px_0_0_#1a1c1c] flex items-center gap-3 cursor-pointer hover:bg-[#e2e2e2] transition-colors active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
               <span className="material-symbols-outlined text-[16px] md:text-[20px]">grid_view</span>
-              Lihat 12 Foto
+              Lihat Foto
             </button>
           </div>
         </section>
@@ -69,7 +78,7 @@ export default function TenantPropertyDetail({ setStep }: { setStep: Dispatch<Se
                   <span className="material-symbols-outlined text-[120px]" style={{ fontVariationSettings: "'FILL' 1" }}>home</span>
                 </div>
                 <p className="font-sans text-[14px] md:text-[16px] text-[#1a1c1c] leading-relaxed relative z-10">
-                  Kontrakan Petak Melati menawarkan hunian yang nyaman dan strategis di jantung kota Cikarang. Cocok bagi pekerja industri maupun pasangan muda. Unit ini didesain dengan sirkulasi udara yang baik dan pencahayaan maksimal untuk memastikan kenyamanan Anda selama tinggal. Berada di lingkungan yang aman dengan akses mudah ke area komersial.
+                  {property.description}
                 </p>
               </div>
             </section>
@@ -80,26 +89,12 @@ export default function TenantPropertyDetail({ setStep }: { setStep: Dispatch<Se
                 <h2 className="font-display text-[20px] md:text-[24px] font-bold text-white">Fasilitas Utama</h2>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 md:gap-6">
-                <div className="bg-white border-[3px] border-[#1a1c1c] p-4 md:p-6 flex flex-col items-center gap-3 shadow-[2px_2px_0_0_#1a1c1c] hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#1a1c1c] transition-all">
-                  <span className="material-symbols-outlined text-[#6b38d4] text-4xl">water_drop</span>
-                  <span className="font-sans font-bold text-[14px]">Air Bersih</span>
-                </div>
-                <div className="bg-white border-[3px] border-[#1a1c1c] p-4 md:p-6 flex flex-col items-center gap-3 shadow-[2px_2px_0_0_#1a1c1c] hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#1a1c1c] transition-all">
-                  <span className="material-symbols-outlined text-[#6b38d4] text-4xl">bolt</span>
-                  <span className="font-sans font-bold text-[14px]">Listrik 900W</span>
-                </div>
-                <div className="bg-white border-[3px] border-[#1a1c1c] p-4 md:p-6 flex flex-col items-center gap-3 shadow-[2px_2px_0_0_#1a1c1c] hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#1a1c1c] transition-all">
-                  <span className="material-symbols-outlined text-[#6b38d4] text-4xl">bathtub</span>
-                  <span className="font-sans font-bold text-[14px]">KM Dalam</span>
-                </div>
-                <div className="bg-white border-[3px] border-[#1a1c1c] p-4 md:p-6 flex flex-col items-center gap-3 shadow-[2px_2px_0_0_#1a1c1c] hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#1a1c1c] transition-all">
-                  <span className="material-symbols-outlined text-[#6b38d4] text-4xl">cooking</span>
-                  <span className="font-sans font-bold text-[14px]">Dapur Mini</span>
-                </div>
-                <div className="bg-white border-[3px] border-[#1a1c1c] p-4 md:p-6 flex flex-col items-center gap-3 shadow-[2px_2px_0_0_#1a1c1c] hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#1a1c1c] transition-all">
-                  <span className="material-symbols-outlined text-[#6b38d4] text-4xl">moped</span>
-                  <span className="font-sans font-bold text-[14px]">Parkir Motor</span>
-                </div>
+                {property.facilities.map((facility, index) => (
+                  <div key={index} className="bg-white border-[3px] border-[#1a1c1c] p-4 md:p-6 flex flex-col items-center gap-3 shadow-[2px_2px_0_0_#1a1c1c] hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#1a1c1c] transition-all text-center">
+                    <span className="material-symbols-outlined text-[#6b38d4] text-4xl">check_circle</span>
+                    <span className="font-sans font-bold text-[14px]">{facility}</span>
+                  </div>
+                ))}
               </div>
             </section>
 
@@ -141,9 +136,9 @@ export default function TenantPropertyDetail({ setStep }: { setStep: Dispatch<Se
                    <div className="w-3 h-3 bg-white rounded-full"></div>
                 </div>
 
-                <div className="absolute top-6 left-6 bg-white border-[3px] border-[#1a1c1c] p-3 shadow-[2px_2px_0_0_#1a1c1c] flex items-center gap-3">
-                  <span className="material-symbols-outlined text-[#6b38d4]">directions</span>
-                  <span className="font-sans font-bold text-[14px]">Jalan Melati No. 45, Cikarang Selatan</span>
+                <div className="absolute top-6 left-6 bg-white border-[3px] border-[#1a1c1c] p-3 shadow-[2px_2px_0_0_#1a1c1c] flex items-center gap-3 max-w-[80%]">
+                  <span className="material-symbols-outlined text-[#6b38d4] shrink-0">directions</span>
+                  <span className="font-sans font-bold text-[14px] truncate">{property.address}</span>
                 </div>
               </div>
             </section>
@@ -197,7 +192,7 @@ export default function TenantPropertyDetail({ setStep }: { setStep: Dispatch<Se
               <div className="bg-white border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] overflow-hidden">
                 <div className="bg-[#6b38d4] p-4 md:p-6 border-b-[3px] border-[#1a1c1c]">
                   <p className="text-white font-sans font-bold text-[14px] mb-1">Mulai dari</p>
-                  <h3 className="text-white font-display text-[24px] md:text-[32px] font-bold leading-tight">Rp 850.000 <span className="font-sans font-normal text-[14px] text-[#e9ddff]">/ bulan</span></h3>
+                  <h3 className="text-white font-display text-[24px] md:text-[32px] font-bold leading-tight">Rp {property.price.toLocaleString('id-ID')} <span className="font-sans font-normal text-[14px] text-[#e9ddff]">/ {property.paymentCycle}</span></h3>
                 </div>
                 <div className="p-4 md:p-6 space-y-6">
                   
@@ -231,15 +226,19 @@ export default function TenantPropertyDetail({ setStep }: { setStep: Dispatch<Se
                   {/* Owner Info */}
                   <button onClick={() => setStep(23)} className="w-full flex items-center gap-4 text-left cursor-pointer hover:bg-[#e9ddff] transition-colors p-3 -ml-3 rounded-md hover:shadow-[inset_0_0_0_3px_#1a1c1c]">
                     <div className="relative">
-                      <div className="w-14 h-14 bg-[#e2e2e2] border-[3px] border-[#1a1c1c] rounded-full overflow-hidden">
-                        <img className="w-full h-full object-cover" alt="Owner" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAIzwb7xLzOEhVYo7pRNVUS7XWUUQmKbhp1xyaz_XOlXInqXITA60pZD7Y-LSEBXrwqVuvT0o33P_kQlsb-vJ72bmYlxmd3GezhCIZWSmPiyybsl9tP-9akgPj_qFlm5Hpt3pfTCf2KKGe8N9xEP32_eZ-eohaWy4Gpc_ZVxy75_u3ficf70s-2DZcARh79hRgLOnHLBMNl01YSc6aIttg9DmK8D4F2U7_BOvqPzCIkeVN3FoecTcSmnN8b5aVCA064Cs6ShC1t5Jd"/>
+                      <div className="w-14 h-14 bg-[#e2e2e2] border-[3px] border-[#1a1c1c] rounded-full overflow-hidden flex items-center justify-center font-bold text-[24px]">
+                        {property.ownerAvatar ? (
+                          <img className="w-full h-full object-cover" alt="Owner" src={property.ownerAvatar}/>
+                        ) : (
+                          property.ownerName.charAt(0)
+                        )}
                       </div>
                       <div className="absolute -bottom-1 -right-1 bg-[#006a34] text-white border-[2px] border-[#1a1c1c] rounded-full w-6 h-6 flex items-center justify-center">
                         <span className="material-symbols-outlined text-[14px]">verified</span>
                       </div>
                     </div>
                     <div>
-                      <p className="font-sans font-bold text-[14px] text-[#1a1c1c]">Bapak Andi S.</p>
+                      <p className="font-sans font-bold text-[14px] text-[#1a1c1c]">{property.ownerName}</p>
                       <p className="font-sans text-[12px] text-[#7b7486]">Owner Terverifikasi</p>
                     </div>
                   </button>

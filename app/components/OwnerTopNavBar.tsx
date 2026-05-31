@@ -3,7 +3,7 @@ import { useAuth } from '@/lib/auth-context';
 
 export default function OwnerTopNavBar({ setStep, active }: { setStep: Dispatch<SetStateAction<number>>, active: string }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { logout, userProfile } = useAuth();
+  const { logout, userProfile, isDemoMode } = useAuth();
 
   const handleLogout = async () => {
     try {
@@ -63,8 +63,15 @@ export default function OwnerTopNavBar({ setStep, active }: { setStep: Dispatch<
         >
           <span className="material-symbols-outlined">menu</span>
         </button>
-        <div className="flex items-center gap-2 cursor-pointer group" onClick={() => setStep(24)}>
-          <span className="font-display font-black text-[24px] tracking-tighter uppercase text-[#1a1c1c] italic group-hover:scale-105 group-hover:-rotate-2 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">KONTRAKIN</span>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 cursor-pointer group" onClick={() => setStep(24)}>
+            <span className="font-display font-black text-[24px] tracking-tighter uppercase text-[#1a1c1c] italic group-hover:scale-105 group-hover:-rotate-2 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">KONTRAKIN</span>
+          </div>
+          {isDemoMode && (
+            <div className="hidden md:flex font-sans text-[12px] font-bold bg-[#ba1a1a] text-white px-2 py-1 border-[2px] border-[#1a1c1c] rotate-3 shadow-[2px_2px_0_0_#1a1c1c]">
+              DEMO MODE
+            </div>
+          )}
         </div>
         
         <div className="hidden lg:flex items-center gap-1 md:gap-2">

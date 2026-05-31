@@ -26,6 +26,7 @@ export interface UserProfile {
   searchArea?: string;
   onboardingCompleted: boolean;
   createdAt: unknown;
+  isDemo?: boolean;
 }
 
 interface AuthContextType {
@@ -43,6 +44,10 @@ interface AuthContextType {
   loginWithEmail: (email: string, password: string, expectedRole: 'owner' | 'tenant') => Promise<void>;
   loginWithGoogle: (expectedRole: 'owner' | 'tenant') => Promise<void>;
   logout: () => Promise<void>;
+  isDemoMode: boolean;
+  demoRole: 'owner' | 'tenant' | null;
+  loginAsDemo: (role: 'owner' | 'tenant') => void;
+  logoutDemo: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -60,12 +65,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+  const [demoRole, setDemoRole] = useState<'owner' | 'tenant' | null>(null);
 
   const clearError = () => setError(null);
 
   // Listen to Firebase Auth state changes
   useEffect(() => {
+    // Check local storage for demo mode
+    if (typeof window !== 'undefined') {
+      const savedDemo = localStorage.getItem('demoMode');
+      const savedDemoRole = localStorage.getItem('demoRole');
+      if (savedDemo === 'true' && savedDemoRole) {
+        setIsDemoMode(true);
+        setDemoRole(savedDemoRole as 'owner' | 'tenant');
+        setLoading(false);
+      }
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (typeof window !== 'undefined' && localStorage.getItem('demoMode') === 'true') {
+        return; // Ignore Firebase auth if in demo mode
+      }
+
       setCurrentUser(user);
       if (user) {
         // Fetch user profile from Firestore
@@ -245,6 +267,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     setError(null);
     try {
+      if (isDemoMode) {
+        logoutDemo();
+        return;
+      }
       await firebaseSignOut(auth);
       setCurrentUser(null);
       setUserProfile(null);
@@ -255,16 +281,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const loginAsDemo = (role: 'owner' | 'tenant') => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('demoMode', 'true');
+      localStorage.setItem('demoRole', role);
+    }
+    setIsDemoMode(true);
+    setDemoRole(role);
+  };
+
+  const logoutDemo = () => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('demoMode');
+      localStorage.removeItem('demoRole');
+    }
+    setIsDemoMode(false);
+    setDemoRole(null);
+  };
+
+  const activeCurrentUser = isDemoMode ? {
+    uid: demoRole === 'owner' ? 'demo-owner-uid' : 'demo-tenant-uid',
+    email: demoRole === 'owner' ? 'owner_demo@kontrakin.com' : 'tenant_demo@kontrakin.com',
+    displayName: demoRole === 'owner' ? 'Demo Owner' : 'Demo Pencari',
+  } as User : currentUser;
+
+  const activeUserProfile = isDemoMode ? {
+    uid: demoRole === 'owner' ? 'demo-owner-uid' : 'demo-tenant-uid',
+    displayName: demoRole === 'owner' ? 'Demo Owner' : 'Demo Pencari',
+    email: demoRole === 'owner' ? 'owner_demo@kontrakin.com' : 'tenant_demo@kontrakin.com',
+    phone: demoRole === 'owner' ? '081234567890' : '089876543210',
+    role: demoRole,
+    storeName: demoRole === 'owner' ? 'Kontrakan Demo' : '',
+    onboardingCompleted: true,
+    isDemo: true,
+    createdAt: new Date(),
+  } as UserProfile : userProfile;
+
   const value: AuthContextType = {
-    currentUser,
-    userProfile,
-    loading,
+    currentUser: activeCurrentUser,
+    userProfile: activeUserProfile,
+    loading: isDemoMode ? false : loading,
     error,
     clearError,
     registerWithEmail,
     loginWithEmail,
     loginWithGoogle,
     logout,
+    isDemoMode,
+    demoRole,
+    loginAsDemo,
+    logoutDemo,
   };
 
   return (

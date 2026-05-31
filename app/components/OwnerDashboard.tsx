@@ -3,6 +3,7 @@ import OwnerTopNavBar from './OwnerTopNavBar';
 import { useAuth } from '@/lib/auth-context';
 import { db } from '@/lib/firebase';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { demoProperties } from '@/lib/demo-properties';
 
 export default function OwnerDashboard({ setStep }: { setStep: Dispatch<SetStateAction<number>> }) {
   const { currentUser, userProfile } = useAuth();
@@ -12,6 +13,20 @@ export default function OwnerDashboard({ setStep }: { setStep: Dispatch<SetState
 
   useEffect(() => {
     if (!currentUser) return;
+
+    if (currentUser.email === 'owner_demo@kontrakin.com' || currentUser.uid === 'demo-owner-uid') {
+      // Use demo properties
+      const ownerProps = demoProperties.filter(p => p.ownerId === 'demo_owner_1' || p.ownerName === 'Bapak Andi S.');
+      let total = 0;
+      let available = 0;
+      ownerProps.forEach(p => {
+        total += (p.totalUnits || 0);
+        available += (p.availableUnits || 0);
+      });
+      setTotalUnits(total);
+      setAvailableUnits(available);
+      return;
+    }
 
     const q = query(collection(db, 'properties'), where('ownerId', '==', currentUser.uid));
     

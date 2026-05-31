@@ -1,4 +1,5 @@
 import { Dispatch, SetStateAction, useState } from 'react';
+import { useAuth } from '@/lib/auth-context';
 
 interface TopNavBarProps {
   setStep: Dispatch<SetStateAction<number>>;
@@ -7,6 +8,7 @@ interface TopNavBarProps {
 
 export default function TopNavBar({ setStep, active }: TopNavBarProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { isDemoMode } = useAuth();
 
   const navItems = [
     { label: 'Home', step: 9 },
@@ -32,11 +34,18 @@ export default function TopNavBar({ setStep, active }: TopNavBarProps) {
             <span className="material-symbols-outlined">menu</span>
           </button>
         {/* Logo */}
-        <div 
-          className="font-display text-[20px] md:text-[24px] font-black bg-[#6b38d4] text-white px-3 md:px-4 py-1 border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] cursor-pointer uppercase tracking-tighter hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#1a1c1c] transition-all -rotate-2"
-          onClick={() => setStep(9)}
-        >
-          KONTRAKIN
+        <div className="flex items-center gap-4">
+          <div 
+            className="font-display text-[20px] md:text-[24px] font-black bg-[#6b38d4] text-white px-3 md:px-4 py-1 border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] cursor-pointer uppercase tracking-tighter hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#1a1c1c] transition-all -rotate-2"
+            onClick={() => setStep(9)}
+          >
+            KONTRAKIN
+          </div>
+          {isDemoMode && (
+            <div className="hidden md:flex font-sans text-[12px] font-bold bg-[#ba1a1a] text-white px-2 py-1 border-[2px] border-[#1a1c1c] rotate-3 shadow-[2px_2px_0_0_#1a1c1c]">
+              DEMO MODE
+            </div>
+          )}
         </div>
         </div>
         

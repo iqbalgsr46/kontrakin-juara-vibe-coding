@@ -1,7 +1,22 @@
-import { Dispatch, SetStateAction } from 'react';
+import { Dispatch, SetStateAction, useState } from 'react';
 import TopNavBar from './TopNavBar';
+import { demoProperties } from '@/lib/demo-properties';
+import AiChatAssistant from './AiChatAssistant';
 
-export default function TenantSearch({ setStep }: { setStep: Dispatch<SetStateAction<number>> }) {
+interface TenantSearchProps {
+  setStep: Dispatch<SetStateAction<number>>;
+  setSelectedPropertyId?: Dispatch<SetStateAction<string | null>>;
+}
+
+export default function TenantSearch({ setStep, setSelectedPropertyId }: TenantSearchProps) {
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  const filteredProperties = demoProperties.filter(p => 
+    p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.ownerName.toLowerCase().includes(searchTerm.toLowerCase())
+  );
   return (
     <div className="bg-[#f9f9f9] text-[#1a1c1c] font-sans min-h-screen selection:bg-[#6b38d4] selection:text-white">
       <TopNavBar setStep={setStep} active="Cari" />
@@ -15,7 +30,13 @@ export default function TenantSearch({ setStep }: { setStep: Dispatch<SetStateAc
             <div className="relative flex flex-col sm:flex-row gap-2">
               <div className="flex-grow flex border-[3px] border-[#1a1c1c] bg-white shadow-[4px_4px_0_0_#1a1c1c] focus-within:shadow-[6px_6px_0_0_#6b38d4] focus-within:-translate-y-[2px] focus-within:-translate-x-[2px] transition-all">
                 <span className="material-symbols-outlined flex items-center px-4 text-[#7b7486]">search</span>
-                <input className="w-full py-4 px-2 outline-none border-none font-sans text-[14px] md:text-[16px] bg-transparent" placeholder="Cari lokasi, nama kontrakan..." type="text"/>
+                <input 
+                  className="w-full py-4 px-2 outline-none border-none font-sans text-[14px] md:text-[16px] bg-transparent" 
+                  placeholder="Cari lokasi, nama kontrakan..." 
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
               </div>
               <button className="bg-[#6b38d4] text-white px-6 md:px-10 py-4 font-sans font-bold text-[14px] md:text-[16px] uppercase border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#1a1c1c] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all cursor-pointer">Cari</button>
             </div>
@@ -112,7 +133,7 @@ export default function TenantSearch({ setStep }: { setStep: Dispatch<SetStateAc
           {/* Property Grid */}
           <div className="flex-grow">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-              <p className="font-sans text-[14px] md:text-[16px] text-[#1a1c1c]">Menampilkan <span className="font-bold">248</span> kontrakan di Jakarta</p>
+              <p className="font-sans text-[14px] md:text-[16px] text-[#1a1c1c]">Menampilkan <span className="font-bold">{filteredProperties.length}</span> kontrakan {searchTerm && `untuk "${searchTerm}"`}</p>
               <div className="flex items-center gap-2">
                 <span className="font-sans font-bold text-[12px] uppercase text-[#1a1c1c]">URUTKAN:</span>
                 <div className="relative">
@@ -127,152 +148,66 @@ export default function TenantSearch({ setStep }: { setStep: Dispatch<SetStateAc
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-              {/* Card 1 */}
-              <div className="border-[3px] border-[#1a1c1c] shadow-[6px_6px_0_0_#1a1c1c] bg-white group overflow-hidden flex flex-col hover:-translate-y-2 hover:shadow-[10px_10px_0_0_#1a1c1c] transition-all">
-                <div className="relative h-56 overflow-hidden border-b-[3px] border-[#1a1c1c]">
-                  <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Kontrakan Petak Melati" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBO5OWoYHt-nxiPb0pQNlZJcDQ24RNXXNlcYXO35fHTl5XA263quIYStrpNHCvg42j6an5hDW0CdRTRFBPP22P3F9yoB74lAkEuD-K-w47IvE8Kxr5dPtNVBuTE3VRRpQo8yZy_Td6nbwXtqppT5M19ggZYWlw-Q2q_voiEl9a4-sebQMMvkMfCYxnPVvotXruO6NoWsCtb0WBU-ovQq4jY7SQVnXXsPyfKafK01Q8AjK3qerD9V5m9yqkHeOYYkY8IAqxssJc-kv9R"/>
-                  <div className="absolute top-3 left-3 bg-[#006a34] text-white px-3 py-1 border-[3px] border-[#1a1c1c] font-sans font-bold uppercase text-[12px] shadow-[2px_2px_0_0_#1a1c1c]">Tersedia</div>
-                  <button className="absolute top-3 right-3 bg-white p-2 border-[3px] border-[#1a1c1c] flex items-center justify-center cursor-pointer hover:bg-[#ffdad6] hover:text-[#ba1a1a] transition-colors shadow-[2px_2px_0_0_#1a1c1c] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
-                    <span className="material-symbols-outlined text-[16px] md:text-[20px]">favorite_border</span>
-                  </button>
-                </div>
-                <div className="p-5 flex flex-col flex-grow">
-                  <div className="flex justify-between items-start mb-2 gap-2">
-                    <h4 className="font-display text-[22px] font-bold text-[#1a1c1c] leading-tight">Kontrakan Petak Melati</h4>
-                    <span className="bg-[#fcdf46] px-2 py-1 border-[3px] border-[#1a1c1c] font-sans font-bold text-[10px] italic shadow-[2px_2px_0_0_#1a1c1c] flex-shrink-0 mt-1">BARU</span>
+              {filteredProperties.map((property) => (
+                <div key={property.id} className="border-[3px] border-[#1a1c1c] shadow-[6px_6px_0_0_#1a1c1c] bg-white group overflow-hidden flex flex-col hover:-translate-y-2 hover:shadow-[10px_10px_0_0_#1a1c1c] transition-all">
+                  <div className="relative h-56 overflow-hidden border-b-[3px] border-[#1a1c1c]">
+                    <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt={property.name} src={property.coverPhoto}/>
+                    <div className={`absolute top-3 left-3 px-3 py-1 border-[3px] border-[#1a1c1c] font-sans font-bold uppercase text-[12px] shadow-[2px_2px_0_0_#1a1c1c] ${property.status === 'full' ? 'bg-[#ffdad6] text-[#93000a]' : 'bg-[#006a34] text-white'}`}>
+                      {property.status === 'full' ? 'Penuh' : property.availableUnits === 1 ? 'Sisa 1 Unit' : 'Tersedia'}
+                    </div>
+                    {property.isDemo && (
+                      <div className="absolute top-3 right-16 bg-[#6b38d4] text-white px-3 py-1 border-[3px] border-[#1a1c1c] text-[12px] font-sans font-bold shadow-[2px_2px_0_0_#1a1c1c]">
+                        Data Demo
+                      </div>
+                    )}
+                    <button className="absolute top-3 right-3 bg-white p-2 border-[3px] border-[#1a1c1c] flex items-center justify-center cursor-pointer hover:bg-[#ffdad6] hover:text-[#ba1a1a] transition-colors shadow-[2px_2px_0_0_#1a1c1c] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
+                      <span className="material-symbols-outlined text-[16px] md:text-[20px]">favorite_border</span>
+                    </button>
                   </div>
-                  <p className="text-[#494454] font-sans text-[14px] mb-4 flex items-center gap-1 font-medium">
-                    <span className="material-symbols-outlined text-[14px] md:text-[16px]">location_on</span> Jakarta Selatan
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    <div className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
-                      <span className="material-symbols-outlined text-[14px]">water_drop</span> Air Bersih
+                  <div className="p-5 flex flex-col flex-grow">
+                    <div className="flex justify-between items-start mb-2 gap-2">
+                      <h4 className="font-display text-[22px] font-bold text-[#1a1c1c] leading-tight">{property.name}</h4>
+                      <div className="flex items-center gap-1 shrink-0 mt-1">
+                        <span className="material-symbols-outlined text-[14px] text-[#fcdf46]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                        <span className="font-sans font-bold text-[14px]">{property.rating}</span>
+                      </div>
                     </div>
-                    <div className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
-                      <span className="material-symbols-outlined text-[14px]">bolt</span> Listrik Token
+                    <p className="text-[#494454] font-sans text-[14px] flex items-center gap-1 font-medium">
+                      <span className="material-symbols-outlined text-[14px] md:text-[16px]">location_on</span> {property.city}
+                    </p>
+                    <p className="text-[#494454] font-sans text-[12px] mb-4 line-clamp-1">
+                      Milik: <strong>{property.ownerName}</strong>
+                    </p>
+                    <div className="flex flex-wrap gap-2 mb-6">
+                      {property.facilities.slice(0, 3).map((facility, i) => (
+                        <div key={i} className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
+                          {facility}
+                        </div>
+                      ))}
+                      {property.facilities.length > 3 && (
+                        <div className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
+                          +{property.facilities.length - 3}
+                        </div>
+                      )}
                     </div>
-                    <div className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
-                      <span className="material-symbols-outlined text-[14px]">motorcycle</span> Parkir Motor
+                    <div className="flex items-center justify-between pt-4 border-t-[3px] border-[#1a1c1c] border-dashed mt-auto">
+                      <div>
+                        <span className="block text-[10px] uppercase font-sans font-bold text-[#7b7486] mb-1">Per {property.paymentCycle}</span>
+                        <span className="text-[22px] font-display font-black text-[#6b38d4]">Rp {property.price.toLocaleString('id-ID')}</span>
+                      </div>
+                      <button 
+                        onClick={() => {
+                          if (setSelectedPropertyId) setSelectedPropertyId(property.id);
+                          setStep(12);
+                        }} 
+                        className="bg-white border-[3px] border-[#1a1c1c] px-4 py-2 font-sans font-bold text-[14px] shadow-[4px_4px_0_0_#1a1c1c] hover:bg-[#6b38d4] hover:text-white transition-colors cursor-pointer active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_0_#1a1c1c]"
+                      >
+                        LIHAT DETAIL
+                      </button>
                     </div>
-                  </div>
-                  <div className="flex items-center justify-between pt-4 border-t-[3px] border-[#1a1c1c] border-dashed mt-auto">
-                    <div>
-                      <span className="block text-[10px] uppercase font-sans font-bold text-[#7b7486] mb-1">Per Bulan</span>
-                      <span className="text-[22px] font-display font-black text-[#6b38d4]">Rp 1.250.000</span>
-                    </div>
-                    <button className="bg-white border-[3px] border-[#1a1c1c] px-4 py-2 font-sans font-bold text-[14px] shadow-[4px_4px_0_0_#1a1c1c] hover:bg-[#6b38d4] hover:text-white transition-colors cursor-pointer active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_0_#1a1c1c]">LIHAT DETAIL</button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 2 */}
-              <div className="border-[3px] border-[#1a1c1c] shadow-[6px_6px_0_0_#1a1c1c] bg-white group overflow-hidden flex flex-col hover:-translate-y-2 hover:shadow-[10px_10px_0_0_#1a1c1c] transition-all">
-                <div className="relative h-56 overflow-hidden border-b-[3px] border-[#1a1c1c]">
-                  <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Kontrakan Harmoni" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9-cAZzu-YWIMnamGjRB-Mn4M4rneenNfwBAu1rx7P5cJHRcXbpwuqVdYUoAe9jjUQogvUQs4JqjxJSiUsAfk8dCZnEZyfcnfZXthTVrfFFrHsZM4uEUcebXefZnaU7iROHWq57CDgEu_iKz_1ngcyyOQpfizC9aLLYs4uceLQEhUQjVq8iKwt0Yx_UD-2hcSpSGkj7y-9lc7em3_X5VM2dGqa7wgbB5e8WW3nCQjiJJqwlvsbqjvSa9MMeg7ZGE1W7vihiWcYZumc"/>
-                  <div className="absolute top-3 left-3 bg-[#006a34] text-white px-3 py-1 border-[3px] border-[#1a1c1c] font-sans font-bold uppercase text-[12px] shadow-[2px_2px_0_0_#1a1c1c]">Tersedia</div>
-                  <button className="absolute top-3 right-3 bg-white p-2 border-[3px] border-[#1a1c1c] flex items-center justify-center cursor-pointer hover:bg-[#ffdad6] hover:text-[#ba1a1a] transition-colors shadow-[2px_2px_0_0_#1a1c1c] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
-                    <span className="material-symbols-outlined text-[16px] md:text-[20px]">favorite_border</span>
-                  </button>
-                </div>
-                <div className="p-5 flex flex-col flex-grow">
-                  <div className="flex justify-between items-start mb-2">
-                    <h4 className="font-display text-[22px] font-bold text-[#1a1c1c] leading-tight">Kontrakan Harmoni</h4>
-                  </div>
-                  <p className="text-[#494454] font-sans text-[14px] mb-4 flex items-center gap-1 font-medium">
-                    <span className="material-symbols-outlined text-[14px] md:text-[16px]">location_on</span> Jakarta Timur
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    <div className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
-                      <span className="material-symbols-outlined text-[14px]">water_drop</span> Jetpump
-                    </div>
-                    <div className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
-                      <span className="material-symbols-outlined text-[14px]">wifi</span> Free WiFi
-                    </div>
-                    <div className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
-                      <span className="material-symbols-outlined text-[14px]">motorcycle</span> Parkir Motor
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between pt-4 border-t-[3px] border-[#1a1c1c] border-dashed mt-auto">
-                    <div>
-                      <span className="block text-[10px] uppercase font-sans font-bold text-[#7b7486] mb-1">Per Bulan</span>
-                      <span className="text-[22px] font-display font-black text-[#6b38d4]">Rp 1.500.000</span>
-                    </div>
-                    <button onClick={() => setStep(12)} className="bg-white border-[3px] border-[#1a1c1c] px-4 py-2 font-sans font-bold text-[14px] shadow-[4px_4px_0_0_#1a1c1c] hover:bg-[#6b38d4] hover:text-white transition-colors cursor-pointer active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_0_#1a1c1c]">LIHAT DETAIL</button>
                   </div>
                 </div>
-              </div>
-
-               {/* Card 3 */}
-               <div className="border-[3px] border-[#1a1c1c] shadow-[6px_6px_0_0_#1a1c1c] bg-white group overflow-hidden flex flex-col hover:-translate-y-2 hover:shadow-[10px_10px_0_0_#1a1c1c] transition-all">
-                <div className="relative h-56 overflow-hidden border-b-[3px] border-[#1a1c1c]">
-                  <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Kontrakan Sejahtera" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSVXujY65t3mRs_QhVz6LsPHSljeCknE0-xjOsW0wRrd0HBCJmQ1cI5cqdHdoW4mc6JXYvvH0vk9DrnDPuXltJMUUY2Cf-7bf672qXSYZ5t46UhkjdJfyjHoVqaFkuLosDOkmbmdU9jg58CMJbOLQff14YIKgk7vE295HwehOFAkQ9Eu9xaFqw_eHbUAPaKCmAzCqlzTYg-pJ2FLWX1-MWEhhgQhK6jhQ2qwfYXhPrn1ZDH4YOqBf78hO7MyHFQNA7nMr4shDcMPS5"/>
-                  <div className="absolute top-3 left-3 bg-[#006a34] text-white px-3 py-1 border-[3px] border-[#1a1c1c] font-sans font-bold uppercase text-[12px] shadow-[2px_2px_0_0_#1a1c1c]">Tersedia</div>
-                  <button className="absolute top-3 right-3 bg-white p-2 border-[3px] border-[#1a1c1c] flex items-center justify-center cursor-pointer hover:bg-[#ffdad6] hover:text-[#ba1a1a] transition-colors shadow-[2px_2px_0_0_#1a1c1c] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
-                    <span className="material-symbols-outlined text-[16px] md:text-[20px]">favorite_border</span>
-                  </button>
-                </div>
-                <div className="p-5 flex flex-col flex-grow">
-                  <div className="flex justify-between items-start mb-2">
-                    <h4 className="font-display text-[22px] font-bold text-[#1a1c1c] leading-tight">Kontrakan Sejahtera</h4>
-                  </div>
-                  <p className="text-[#494454] font-sans text-[14px] mb-4 flex items-center gap-1 font-medium">
-                    <span className="material-symbols-outlined text-[14px] md:text-[16px]">location_on</span> Bekasi
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    <div className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
-                      <span className="material-symbols-outlined text-[14px]">water_drop</span> Air PDAM
-                    </div>
-                    <div className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
-                      <span className="material-symbols-outlined text-[14px]">bolt</span> 1300 Watt
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between pt-4 border-t-[3px] border-[#1a1c1c] border-dashed mt-auto">
-                    <div>
-                      <span className="block text-[10px] uppercase font-sans font-bold text-[#7b7486] mb-1">Per Bulan</span>
-                      <span className="text-[22px] font-display font-black text-[#6b38d4]">Rp 950.000</span>
-                    </div>
-                    <button onClick={() => setStep(12)} className="bg-white border-[3px] border-[#1a1c1c] px-4 py-2 font-sans font-bold text-[14px] shadow-[4px_4px_0_0_#1a1c1c] hover:bg-[#6b38d4] hover:text-white transition-colors cursor-pointer active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_0_#1a1c1c]">LIHAT DETAIL</button>
-                  </div>
-                </div>
-              </div>
-
-               {/* Card 4 */}
-               <div className="border-[3px] border-[#1a1c1c] shadow-[6px_6px_0_0_#1a1c1c] bg-white group overflow-hidden flex flex-col hover:-translate-y-2 hover:shadow-[10px_10px_0_0_#1a1c1c] transition-all">
-                <div className="relative h-56 overflow-hidden border-b-[3px] border-[#1a1c1c]">
-                  <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Maju Jaya House" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKspIbCk2QQLuj9iYO1knPEupDRfpiGJBK8YULWOn6enZJFrm6bRanJ_iPcJ847nQEAJxpxl88sDy2MZ4s2HqUoeH1V-31orquCUTCDHPB10045NuuUwbl9mK52bcVJWhsfTfasi2tfi5T-yZ0a1KyDusQD1-nHuwp94Sq8Q-T1t3_9_1xmS9toG8ssi0rLQdDDHuXo-Z64nMSO4pmPKohuxMIO-8ccwAgxg-vMPMivw7HahTqYWSPk1e6vmn_GknjiSlTlqU72YYt"/>
-                  <div className="absolute top-3 left-3 bg-[#006a34] text-white px-3 py-1 border-[3px] border-[#1a1c1c] font-sans font-bold uppercase text-[12px] shadow-[2px_2px_0_0_#1a1c1c]">Tersedia</div>
-                  <button className="absolute top-3 right-3 bg-white p-2 border-[3px] border-[#1a1c1c] flex items-center justify-center cursor-pointer hover:bg-[#ffdad6] hover:text-[#ba1a1a] transition-colors shadow-[2px_2px_0_0_#1a1c1c] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
-                    <span className="material-symbols-outlined text-[16px] md:text-[20px]">favorite_border</span>
-                  </button>
-                </div>
-                <div className="p-5 flex flex-col flex-grow">
-                  <div className="flex justify-between items-start mb-2">
-                    <h4 className="font-display text-[22px] font-bold text-[#1a1c1c] leading-tight">Maju Jaya House</h4>
-                  </div>
-                  <p className="text-[#494454] font-sans text-[14px] mb-4 flex items-center gap-1 font-medium">
-                    <span className="material-symbols-outlined text-[14px] md:text-[16px]">location_on</span> Tangerang
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    <div className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
-                      <span className="material-symbols-outlined text-[14px]">water_drop</span> Air Bersih
-                    </div>
-                    <div className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
-                      <span className="material-symbols-outlined text-[14px]">bolt</span> Token Sendiri
-                    </div>
-                    <div className="px-2 py-1 bg-[#f3f3f4] border-[2px] border-[#1a1c1c] flex items-center gap-1 text-[11px] font-sans font-bold text-[#1a1c1c]">
-                      <span className="material-symbols-outlined text-[14px]">motorcycle</span> Parkir Luas
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between pt-4 border-t-[3px] border-[#1a1c1c] border-dashed mt-auto">
-                    <div>
-                      <span className="block text-[10px] uppercase font-sans font-bold text-[#7b7486] mb-1">Per Bulan</span>
-                      <span className="text-[22px] font-display font-black text-[#6b38d4]">Rp 1.100.000</span>
-                    </div>
-                    <button onClick={() => setStep(12)} className="bg-white border-[3px] border-[#1a1c1c] px-4 py-2 font-sans font-bold text-[14px] shadow-[4px_4px_0_0_#1a1c1c] hover:bg-[#6b38d4] hover:text-white transition-colors cursor-pointer active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_0_#1a1c1c]">LIHAT DETAIL</button>
-                  </div>
-                </div>
-              </div>
-
+              ))}
             </div>
 
             {/* Pagination */}
@@ -305,6 +240,7 @@ export default function TenantSearch({ setStep }: { setStep: Dispatch<SetStateAc
           <a href="#" className="text-[#1a1c1c] font-sans font-bold hover:text-[#6d5e00] hover:underline decoration-2 underline-offset-4 transition-colors">Contact</a>
         </div>
       </footer>
+      <AiChatAssistant />
     </div>
   );
 }

@@ -94,7 +94,7 @@ export default function Page() {
   }
 
   if (step === 9) {
-    return <TenantHome setStep={setStep} />;
+    return <TenantHome setStep={setStep} setSelectedPropertyId={setSelectedPropertyId} />;
   }
 
   if (step === 10) {
@@ -102,11 +102,11 @@ export default function Page() {
   }
 
   if (step === 11) {
-    return <TenantSearch setStep={setStep} />;
+    return <TenantSearch setStep={setStep} setSelectedPropertyId={setSelectedPropertyId} />;
   }
 
   if (step === 12) {
-    return <TenantPropertyDetail setStep={setStep} />;
+    return <TenantPropertyDetail setStep={setStep} propertyId={selectedPropertyId} />;
   }
 
   if (step === 13) {
@@ -150,7 +150,7 @@ export default function Page() {
   }
 
   if (step === 23) {
-    return <TenantOwnerStore setStep={setStep} />;
+    return <TenantOwnerStore setStep={setStep} propertyId={selectedPropertyId} />;
   }
 
   if (step === 24) {

@@ -1,7 +1,20 @@
 import { Dispatch, SetStateAction } from 'react';
 import TopNavBar from './TopNavBar';
+import { demoProperties } from '@/lib/demo-properties';
 
-export default function TenantOwnerStore({ setStep }: { setStep: Dispatch<SetStateAction<number>> }) {
+interface TenantOwnerStoreProps {
+  setStep: Dispatch<SetStateAction<number>>;
+  propertyId?: string | null;
+}
+
+export default function TenantOwnerStore({ setStep, propertyId }: TenantOwnerStoreProps) {
+  const currentProperty = demoProperties.find(p => p.id === propertyId) || demoProperties[0];
+  const ownerProperties = demoProperties.filter(p => p.ownerId === currentProperty.ownerId);
+  const totalProperties = ownerProperties.length;
+  const availableUnits = ownerProperties.reduce((sum, p) => sum + p.availableUnits, 0);
+  const totalUnits = ownerProperties.reduce((sum, p) => sum + p.totalUnits, 0);
+  const occupiedUnits = totalUnits - availableUnits;
+  const activeAreas = Array.from(new Set(ownerProperties.map(p => p.city))).join(', ');
   return (
     <>
       <style>
@@ -63,14 +76,18 @@ export default function TenantOwnerStore({ setStep }: { setStep: Dispatch<SetSta
           {/* Owner Profile Card */}
           <div className="lg:w-1/3 bg-white border-[4px] border-[#1a1c1c] shadow-[8px_8px_0_0_#1a1c1c] p-5 md:p-8 flex flex-col gap-4 md:gap-6 transition-transform duration-500 hover:-translate-y-1">
             <div className="flex items-center gap-4 border-b-[3px] border-[#1a1c1c] pb-6">
-              <div className="w-20 h-20 bg-[#fcdf46] border-[3px] border-[#1a1c1c] overflow-hidden shadow-[4px_4px_0_0_#1a1c1c]">
-                <img className="w-full h-full object-cover" alt="Bapak Andi S." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAIzwb7xLzOEhVYo7pRNVUS7XWUUQmKbhp1xyaz_XOlXInqXITA60pZD7Y-LSEBXrwqVuvT0o33P_kQlsb-vJ72bmYlxmd3GezhCIZWSmPiyybsl9tP-9akgPj_qFlm5Hpt3pfTCf2KKGe8N9xEP32_eZ-eohaWy4Gpc_ZVxy75_u3ficf70s-2DZcARh79hRgLOnHLBMNl01YSc6aIttg9DmK8D4F2U7_BOvqPzCIkeVN3FoecTcSmnN8b5aVCA064Cs6ShC1t5Jd" />
+              <div className="w-20 h-20 bg-[#fcdf46] border-[3px] border-[#1a1c1c] overflow-hidden shadow-[4px_4px_0_0_#1a1c1c] flex items-center justify-center font-bold text-[32px]">
+                {currentProperty.ownerAvatar ? (
+                  <img className="w-full h-full object-cover" alt={currentProperty.ownerName} src={currentProperty.ownerAvatar} />
+                ) : (
+                  currentProperty.ownerName.charAt(0)
+                )}
               </div>
               <div>
-                <h2 className="font-display text-[20px] md:text-[24px] font-bold text-[#1a1c1c] mb-1">Bapak Andi S.</h2>
+                <h2 className="font-display text-[20px] md:text-[24px] font-bold text-[#1a1c1c] mb-1">{currentProperty.ownerName}</h2>
                 <div className="flex items-center gap-2 font-sans font-bold text-[12px] text-[#7b7486]">
                   <span className="material-symbols-outlined text-[14px] md:text-[16px]">location_on</span>
-                  Cikarang • 4.8 <span className="material-symbols-outlined text-[#6d5e00] text-[14px] md:text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                  {currentProperty.city} • 4.8 <span className="material-symbols-outlined text-[#6d5e00] text-[14px] md:text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                 </div>
               </div>
             </div>
@@ -96,22 +113,22 @@ export default function TenantOwnerStore({ setStep }: { setStep: Dispatch<SetSta
             <div className="bg-[#d0bcff] border-[4px] border-[#1a1c1c] shadow-[6px_6px_0_0_#1a1c1c] p-4 flex flex-col items-center justify-center text-center gap-2 hover:-translate-y-2 hover:shadow-[8px_8px_0_0_#1a1c1c] transition-all duration-300 ease-out hover-pulse-soft cursor-default">
               <span className="material-symbols-outlined text-[24px] md:text-[32px] text-[#23005c]">apartment</span>
               <span className="font-sans font-bold text-[10px] uppercase text-[#23005c] tracking-wider">TOTAL KONTRAKAN</span>
-              <span className="font-display font-black text-[28px] md:text-[40px] leading-none text-[#23005c]">12</span>
+              <span className="font-display font-black text-[28px] md:text-[40px] leading-none text-[#23005c]">{totalProperties}</span>
             </div>
             <div className="bg-[#6dfe9c] border-[4px] border-[#1a1c1c] shadow-[6px_6px_0_0_#1a1c1c] p-4 flex flex-col items-center justify-center text-center gap-2 hover:-translate-y-2 hover:shadow-[8px_8px_0_0_#1a1c1c] transition-all duration-300 ease-out hover-pulse-soft cursor-default">
               <span className="material-symbols-outlined text-[24px] md:text-[32px] text-[#00210c]">key</span>
               <span className="font-sans font-bold text-[10px] uppercase text-[#00210c] tracking-wider">UNIT TERSEDIA</span>
-              <span className="font-display font-black text-[28px] md:text-[40px] leading-none text-[#00210c]">5</span>
+              <span className="font-display font-black text-[28px] md:text-[40px] leading-none text-[#00210c]">{availableUnits}</span>
             </div>
             <div className="bg-[#ffdad6] border-[4px] border-[#1a1c1c] shadow-[6px_6px_0_0_#1a1c1c] p-4 flex flex-col items-center justify-center text-center gap-2 hover:-translate-y-2 hover:shadow-[8px_8px_0_0_#1a1c1c] transition-all duration-300 ease-out hover-pulse-soft cursor-default">
               <span className="material-symbols-outlined text-[24px] md:text-[32px] text-[#93000a]">lock</span>
               <span className="font-sans font-bold text-[10px] uppercase text-[#93000a] tracking-wider">UNIT TERISI</span>
-              <span className="font-display font-black text-[28px] md:text-[40px] leading-none text-[#93000a]">7</span>
+              <span className="font-display font-black text-[28px] md:text-[40px] leading-none text-[#93000a]">{occupiedUnits}</span>
             </div>
             <div className="bg-[#fcdf46] border-[4px] border-[#1a1c1c] shadow-[6px_6px_0_0_#1a1c1c] p-4 flex flex-col items-center justify-center text-center gap-2 hover:-translate-y-2 hover:shadow-[8px_8px_0_0_#1a1c1c] transition-all duration-300 ease-out hover-pulse-soft cursor-default">
               <span className="material-symbols-outlined text-[24px] md:text-[32px] text-[#211b00]">map</span>
               <span className="font-sans font-bold text-[10px] uppercase text-[#211b00] tracking-wider">AREA AKTIF</span>
-              <span className="font-sans font-bold text-[14px] leading-tight text-[#211b00]">Cikarang, Tambun, Bekasi</span>
+              <span className="font-sans font-bold text-[14px] leading-tight text-[#211b00]">{activeAreas}</span>
             </div>
           </div>
         </div>
@@ -130,105 +147,42 @@ export default function TenantOwnerStore({ setStep }: { setStep: Dispatch<SetSta
         {/* Properties Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
           
-          {/* Property 1 */}
-          <div className="border-[4px] border-[#1a1c1c] bg-white shadow-[6px_6px_0_0_#1a1c1c] flex flex-col group overflow-hidden">
-            <div className="relative h-48 border-b-[4px] border-[#1a1c1c] overflow-hidden bg-[#e2e2e2]">
-              <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Kontrakan Petak Melati" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBO5OWoYHt-nxiPb0pQNlZJcDQ24RNXXNlcYXO35fHTl5XA263quIYStrpNHCvg42j6an5hDW0CdRTRFBPP22P3F9yoB74lAkEuD-K-w47IvE8Kxr5dPtNVBuTE3VRRpQo8yZy_Td6nbwXtqppT5M19ggZYWlw-Q2q_voiEl9a4-sebQMMvkMfCYxnPVvotXruO6NoWsCtb0WBU-ovQq4jY7SQVnXXsPyfKafK01Q8AjK3qerD9V5m9yqkHeOYYkY8IAqxssJc-kv9R"/>
-              <div className="absolute top-3 right-3 bg-[#6dfe9c] px-3 py-1 border-[2px] border-[#1a1c1c] font-sans font-bold text-[12px] uppercase flex items-center gap-1 shadow-[2px_2px_0_0_#1a1c1c]">
-                <span className="w-2 h-2 rounded-full bg-[#1a1c1c]"></span> Tersedia
+          {ownerProperties.map(prop => (
+            <div key={prop.id} className={`border-[4px] border-[#1a1c1c] ${prop.status === 'full' ? 'bg-[#f9f9f9] opacity-90' : 'bg-white'} shadow-[6px_6px_0_0_#1a1c1c] flex flex-col group overflow-hidden`}>
+              <div className="relative h-48 border-b-[4px] border-[#1a1c1c] overflow-hidden bg-[#e2e2e2]">
+                <img className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${prop.status === 'full' ? 'grayscale opacity-70' : ''}`} alt={prop.name} src={prop.coverPhoto}/>
+                <div className={`absolute top-3 right-3 px-3 py-1 border-[2px] border-[#1a1c1c] font-sans font-bold text-[12px] uppercase flex items-center gap-1 shadow-[2px_2px_0_0_#1a1c1c] ${prop.status === 'full' ? 'bg-[#e2e2e2] text-[#494454]' : 'bg-[#6dfe9c]'}`}>
+                  {prop.status === 'full' ? (
+                    <><span className="material-symbols-outlined text-[14px]">lock</span> Terisi</>
+                  ) : (
+                    <><span className="w-2 h-2 rounded-full bg-[#1a1c1c]"></span> Tersedia</>
+                  )}
+                </div>
+              </div>
+              <div className={`p-4 flex flex-col flex-grow ${prop.status === 'full' ? 'text-[#494454]' : ''}`}>
+                <h3 className="font-display font-bold text-[14px] md:text-[18px] text-[#1a1c1c] mb-1 truncate">{prop.name}</h3>
+                <div className="flex items-center gap-1 text-[#7b7486] mb-3">
+                  <span className="material-symbols-outlined text-[14px]">location_on</span>
+                  <span className="font-sans text-[12px] truncate">{prop.city}</span>
+                </div>
+                <div className="mt-auto mb-4">
+                  <span className="font-sans text-[10px] uppercase block mb-1">Harga Sewa</span>
+                  <span className="font-display font-black text-[20px] md:text-[24px] text-[#6b38d4]">Rp {prop.price.toLocaleString('id-ID')}</span>
+                  <span className="font-sans text-[12px] font-bold">/bln</span>
+                </div>
+                <button 
+                  onClick={() => {
+                    if (prop.status !== 'full') {
+                      setStep(12);
+                    }
+                  }} 
+                  className={`w-full py-2 font-sans font-bold text-[12px] flex items-center justify-center gap-2 shadow-[2px_2px_0_0_#1a1c1c] ${prop.status === 'full' ? 'bg-white text-[#7b7486] border-[3px] border-[#1a1c1c] cursor-not-allowed opacity-50' : 'bg-[#fcdf46] text-[#1a1c1c] border-[3px] border-[#1a1c1c] hover:bg-[#ffe24c] transition-colors cursor-pointer hover:shadow-[4px_4px_0_0_#1a1c1c] hover:-translate-y-1'}`}
+                >
+                  Lihat Detail <span className="material-symbols-outlined text-[14px] md:text-[16px]">arrow_forward</span>
+                </button>
               </div>
             </div>
-            <div className="p-4 flex flex-col flex-grow">
-              <h3 className="font-display font-bold text-[14px] md:text-[18px] text-[#1a1c1c] mb-1 truncate">Kontrakan Petak Melati</h3>
-              <div className="flex items-center gap-1 text-[#7b7486] mb-3">
-                <span className="material-symbols-outlined text-[14px]">location_on</span>
-                <span className="font-sans text-[12px] truncate">Jl. Industri Cikarang</span>
-              </div>
-              <div className="mt-auto mb-4">
-                <span className="font-sans text-[10px] text-[#494454] uppercase block mb-1">Harga Sewa</span>
-                <span className="font-display font-black text-[20px] md:text-[24px] text-[#6b38d4]">Rp 850k</span>
-                <span className="font-sans text-[12px] text-[#1a1c1c] font-bold">/bln</span>
-              </div>
-              <button onClick={() => setStep(12)} className="w-full bg-[#f9f9f9] text-[#1a1c1c] border-[3px] border-[#1a1c1c] py-2 font-sans font-bold text-[12px] flex items-center justify-center gap-2 shadow-[2px_2px_0_0_#1a1c1c] hover:bg-[#e2e2e2] transition-colors cursor-pointer">
-                Lihat Detail <span className="material-symbols-outlined text-[14px] md:text-[16px]">arrow_forward</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Property 2 */}
-          <div className="border-[4px] border-[#1a1c1c] bg-[#f9f9f9] shadow-[6px_6px_0_0_#1a1c1c] flex flex-col group overflow-hidden opacity-90">
-            <div className="relative h-48 border-b-[4px] border-[#1a1c1c] overflow-hidden bg-[#e2e2e2]">
-              <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 grayscale opacity-70" alt="Kontrakan Petak Harmoni" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9-cAZzu-YWIMnamGjRB-Mn4M4rneenNfwBAu1rx7P5cJHRcXbpwuqVdYUoAe9jjUQogvUQs4JqjxJSiUsAfk8dCZnEZyfcnfZXthTVrfFFrHsZM4uEUcebXefZnaU7iROHWq57CDgEu_iKz_1ngcyyOQpfizC9aLLYs4uceLQEhUQjVq8iKwt0Yx_UD-2hcSpSGkj7y-9lc7em3_X5VM2dGqa7wgbB5e8WW3nCQjiJJqwlvsbqjvSa9MMeg7ZGE1W7vihiWcYZumc"/>
-              <div className="absolute top-3 right-3 bg-[#e2e2e2] px-3 py-1 border-[2px] border-[#1a1c1c] font-sans font-bold text-[12px] uppercase flex items-center gap-1 shadow-[2px_2px_0_0_#1a1c1c] text-[#494454]">
-                <span className="material-symbols-outlined text-[14px]">lock</span> Terisi
-              </div>
-            </div>
-            <div className="p-4 flex flex-col flex-grow text-[#494454]">
-              <h3 className="font-display font-bold text-[14px] md:text-[18px] mb-1 truncate text-[#1a1c1c]">Kontrakan Petak Harmoni</h3>
-              <div className="flex items-center gap-1 mb-3">
-                <span className="material-symbols-outlined text-[14px]">location_on</span>
-                <span className="font-sans text-[12px] truncate">Tambun Selatan</span>
-              </div>
-              <div className="mt-auto mb-4">
-                <span className="font-sans text-[10px] uppercase block mb-1">Harga Sewa</span>
-                <span className="font-display font-black text-[20px] md:text-[24px]">Rp 900k</span>
-                <span className="font-sans text-[12px] font-bold">/bln</span>
-              </div>
-              <button className="w-full bg-white text-[#7b7486] border-[3px] border-[#1a1c1c] py-2 font-sans font-bold text-[12px] flex items-center justify-center gap-2 shadow-[2px_2px_0_0_#1a1c1c] cursor-not-allowed opacity-50">
-                Lihat Detail <span className="material-symbols-outlined text-[14px] md:text-[16px]">arrow_forward</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Property 3 */}
-          <div className="border-[4px] border-[#1a1c1c] bg-white shadow-[6px_6px_0_0_#1a1c1c] flex flex-col group overflow-hidden">
-            <div className="relative h-48 border-b-[4px] border-[#1a1c1c] overflow-hidden bg-[#e2e2e2]">
-              <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Kontrakan Petak Nyaman" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSVXujY65t3mRs_QhVz6LsPHSljeCknE0-xjOsW0wRrd0HBCJmQ1cI5cqdHdoW4mc6JXYvvH0vk9DrnDPuXltJMUUY2Cf-7bf672qXSYZ5t46UhkjdJfyjHoVqaFkuLosDOkmbmdU9jg58CMJbOLQff14YIKgk7vE295HwehOFAkQ9Eu9xaFqw_eHbUAPaKCmAzCqlzTYg-pJ2FLWX1-MWEhhgQhK6jhQ2qwfYXhPrn1ZDH4YOqBf78hO7MyHFQNA7nMr4shDcMPS5"/>
-              <div className="absolute top-3 right-3 bg-[#6dfe9c] px-3 py-1 border-[2px] border-[#1a1c1c] font-sans font-bold text-[12px] uppercase flex items-center gap-1 shadow-[2px_2px_0_0_#1a1c1c]">
-                <span className="w-2 h-2 rounded-full bg-[#1a1c1c]"></span> Tersedia
-              </div>
-            </div>
-            <div className="p-4 flex flex-col flex-grow">
-              <h3 className="font-display font-bold text-[14px] md:text-[18px] text-[#1a1c1c] mb-1 truncate">Kontrakan Petak Nyaman</h3>
-              <div className="flex items-center gap-1 text-[#7b7486] mb-3">
-                <span className="material-symbols-outlined text-[14px]">location_on</span>
-                <span className="font-sans text-[12px] truncate">Bekasi Timur</span>
-              </div>
-              <div className="mt-auto mb-4">
-                <span className="font-sans text-[10px] text-[#494454] uppercase block mb-1">Harga Sewa</span>
-                <span className="font-display font-black text-[20px] md:text-[24px] text-[#6b38d4]">Rp 1.2jt</span>
-                <span className="font-sans text-[12px] text-[#1a1c1c] font-bold">/bln</span>
-              </div>
-              <button onClick={() => setStep(12)} className="w-full bg-[#fcdf46] text-[#1a1c1c] border-[3px] border-[#1a1c1c] py-2 font-sans font-bold text-[12px] flex items-center justify-center gap-2 shadow-[2px_2px_0_0_#1a1c1c] hover:bg-[#ffe24c] transition-colors cursor-pointer hover:shadow-[4px_4px_0_0_#1a1c1c] hover:-translate-y-1">
-                Lihat Detail <span className="material-symbols-outlined text-[14px] md:text-[16px]">arrow_forward</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Property 4 */}
-          <div className="border-[4px] border-[#1a1c1c] bg-[#f9f9f9] shadow-[6px_6px_0_0_#1a1c1c] flex flex-col group overflow-hidden opacity-90">
-            <div className="relative h-48 border-b-[4px] border-[#1a1c1c] overflow-hidden bg-[#e2e2e2]">
-              <img className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 grayscale opacity-70" alt="Kontrakan Maju Jaya" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhoURyizAp2fYzyiKaWPET_HVZWIbgaR8SbczqJs_iibTgji-7_99g88lQx4TB6gUwJkO9WQ_f-5_oJZohC7MnUv-FGQ7SxlRdAkiFIv8QrR1mkwHEZ-bINpFlF6zCmulzDXd1FeWYYyNkDmWGHds2KAl82nOyh2DZxODPrweIvAcu5HwlvoXo2SpRaY6-xCe7C6t1Q64L60vrWDE9VKGc6-UvTIlBO7X4Xf8GNexCce_pz--xr9JR77NVOOdVMQZj9XkSj-DzSxWn"/>
-              <div className="absolute top-3 right-3 bg-[#e2e2e2] px-3 py-1 border-[2px] border-[#1a1c1c] font-sans font-bold text-[12px] uppercase flex items-center gap-1 shadow-[2px_2px_0_0_#1a1c1c] text-[#494454]">
-                <span className="material-symbols-outlined text-[14px]">lock</span> Terisi
-              </div>
-            </div>
-            <div className="p-4 flex flex-col flex-grow text-[#494454]">
-              <h3 className="font-display font-bold text-[14px] md:text-[18px] mb-1 truncate text-[#1a1c1c]">Kontrakan Maju Jaya</h3>
-              <div className="flex items-center gap-1 mb-3">
-                <span className="material-symbols-outlined text-[14px]">location_on</span>
-                <span className="font-sans text-[12px] truncate">Cikarang Barat</span>
-              </div>
-              <div className="mt-auto mb-4">
-                <span className="font-sans text-[10px] uppercase block mb-1">Harga Sewa</span>
-                <span className="font-display font-black text-[20px] md:text-[24px]">Rp 950k</span>
-                <span className="font-sans text-[12px] font-bold">/bln</span>
-              </div>
-              <button className="w-full bg-white text-[#7b7486] border-[3px] border-[#1a1c1c] py-2 font-sans font-bold text-[12px] flex items-center justify-center gap-2 shadow-[2px_2px_0_0_#1a1c1c] cursor-not-allowed opacity-50">
-                Lihat Detail <span className="material-symbols-outlined text-[14px] md:text-[16px]">arrow_forward</span>
-              </button>
-            </div>
-          </div>
+          ))}
 
         </div>
 

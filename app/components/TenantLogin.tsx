@@ -2,7 +2,7 @@ import { Dispatch, SetStateAction, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 
 export default function TenantLogin({ setStep }: { setStep: Dispatch<SetStateAction<number>> }) {
-  const { loginWithEmail, loginWithGoogle, registerWithEmail, error, clearError, loading } = useAuth();
+  const { loginWithEmail, loginWithGoogle, loginAsDemo, error, clearError, loading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -35,27 +35,10 @@ export default function TenantLogin({ setStep }: { setStep: Dispatch<SetStateAct
     }
   };
 
-  const handleDemoLogin = async () => {
+  const handleDemoLogin = () => {
     clearError();
-    setIsSubmitting(true);
-    try {
-      await loginWithEmail('tenant_demo@kontrakin.com', 'demo1234', 'tenant');
-      setStep(9);
-    } catch (err: any) {
-      if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.message === 'Profile not found') {
-        try {
-          await registerWithEmail('tenant_demo@kontrakin.com', 'demo1234', 'tenant', {
-            displayName: 'Budi (Pencari Demo)',
-            phone: '081234567891'
-          });
-          setStep(9);
-        } catch (regErr) {
-          console.error("Demo registration failed", regErr);
-        }
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
+    loginAsDemo('tenant');
+    setStep(9);
   };
 
   return (

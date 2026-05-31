@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/auth-context';
 import { db, storage } from '@/lib/firebase';
 import { collection, query, where, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
 import { ref, deleteObject } from 'firebase/storage';
+import { demoProperties } from '@/lib/demo-properties';
 
 interface Property {
   id: string;
@@ -41,6 +42,32 @@ export default function OwnerProperties({
   useEffect(() => {
     if (!currentUser) return;
 
+    if (currentUser.email === 'owner_demo@kontrakin.com' || currentUser.uid === 'demo-owner-uid') {
+      const ownerProps = demoProperties.filter(p => p.ownerId === 'demo_owner_1' || p.ownerName === 'Bapak Andi S.');
+      // Map to the Property interface
+      const mappedProps: Property[] = ownerProps.map(p => ({
+        id: p.id,
+        ownerId: p.ownerId,
+        name: p.name,
+        description: p.description,
+        type: p.type,
+        address: p.address,
+        city: p.city,
+        zipCode: p.zipCode,
+        price: p.price,
+        paymentCycle: p.paymentCycle,
+        totalUnits: p.totalUnits,
+        availableUnits: p.availableUnits,
+        facilities: p.facilities,
+        photoPaths: p.photos || [],
+        coverPhoto: p.coverPhoto,
+        status: p.status
+      }));
+      setProperties(mappedProps);
+      setLoading(false);
+      return;
+    }
+
     const q = query(collection(db, 'properties'), where('ownerId', '==', currentUser.uid));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -59,7 +86,13 @@ export default function OwnerProperties({
     return () => unsubscribe();
   }, [currentUser]);
 
+  const { isDemoMode } = useAuth();
+
   const handleDelete = async (propertyId: string, photoPaths: string[]) => {
+    if (isDemoMode) {
+      alert('Mode demo: perubahan tidak disimpan ke database.');
+      return;
+    }
     if (!window.confirm('Yakin ingin menghapus properti ini secara permanen?')) return;
     
     try {
@@ -85,10 +118,22 @@ export default function OwnerProperties({
   };
 
   const handleEdit = (id: string) => {
+    if (isDemoMode) {
+      alert('Mode demo: perubahan tidak disimpan ke database.');
+      return;
+    }
     if (setSelectedPropertyId) {
       setSelectedPropertyId(id);
       setStep(28);
     }
+  };
+
+  const handleAddProperty = () => {
+    if (isDemoMode) {
+      alert('Mode demo: perubahan tidak disimpan ke database.');
+      return;
+    }
+    setStep(27);
   };
 
   // Filter properties
@@ -178,7 +223,7 @@ export default function OwnerProperties({
                 Atur semua kontrakan petak yang kamu sewakan dalam satu tempat.
               </p>
               <div className="pt-4 flex flex-wrap gap-4">
-                <button onClick={() => setStep(27)} className="bg-[#6b38d4] text-white px-6 py-3 border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] font-sans font-bold text-[14px] hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#1a1c1c] transition-all duration-300 ease-out active:translate-y-[4px] active:translate-x-[4px] active:shadow-none cursor-pointer flex items-center gap-2 uppercase tracking-wider hover-gentle-swing">
+                <button onClick={handleAddProperty} className="bg-[#6b38d4] text-white px-6 py-3 border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] font-sans font-bold text-[14px] hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#1a1c1c] transition-all duration-300 ease-out active:translate-y-[4px] active:translate-x-[4px] active:shadow-none cursor-pointer flex items-center gap-2 uppercase tracking-wider hover-gentle-swing">
                   <span className="material-symbols-outlined text-[18px] transition-transform">add_circle</span> Tambah Kontrakan
                 </button>
                 <button onClick={() => setStep(23)} className="bg-white text-[#1a1c1c] px-6 py-3 border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] font-sans font-bold text-[14px] hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#1a1c1c] transition-all duration-300 ease-out active:translate-y-[4px] active:translate-x-[4px] active:shadow-none cursor-pointer flex items-center gap-2 uppercase tracking-wider hover-gentle-swing group">
@@ -271,7 +316,7 @@ export default function OwnerProperties({
                     <h3 className="font-display text-[24px] font-bold text-[#1a1c1c]">Belum Ada Properti</h3>
                     <p className="font-sans text-[14px] text-[#494454] max-w-md mx-auto mt-2">Anda belum memiliki properti yang sesuai dengan filter atau pencarian Anda.</p>
                   </div>
-                  <button onClick={() => setStep(27)} className="mt-2 bg-[#6b38d4] text-white px-6 py-3 border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] font-sans font-bold text-[14px] uppercase hover:-translate-y-1 transition-transform cursor-pointer">
+                  <button onClick={handleAddProperty} className="mt-2 bg-[#6b38d4] text-white px-6 py-3 border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] font-sans font-bold text-[14px] uppercase hover:-translate-y-1 transition-transform cursor-pointer">
                     Tambah Sekarang
                   </button>
                 </div>

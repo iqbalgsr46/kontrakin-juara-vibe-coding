@@ -2,7 +2,7 @@ import { Dispatch, SetStateAction, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 
 export default function OwnerLogin({ setStep }: { setStep: Dispatch<SetStateAction<number>> }) {
-  const { loginWithEmail, loginWithGoogle, registerWithEmail, error, clearError, loading } = useAuth();
+  const { loginWithEmail, loginWithGoogle, loginAsDemo, error, clearError, loading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -35,27 +35,10 @@ export default function OwnerLogin({ setStep }: { setStep: Dispatch<SetStateActi
     }
   };
 
-  const handleDemoLogin = async () => {
+  const handleDemoLogin = () => {
     clearError();
-    setIsSubmitting(true);
-    try {
-      await loginWithEmail('owner_demo@kontrakin.com', 'demo1234', 'owner');
-      setStep(24);
-    } catch (err: any) {
-      if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.message === 'Profile not found') {
-        try {
-          await registerWithEmail('owner_demo@kontrakin.com', 'demo1234', 'owner', {
-            displayName: 'Haji Mamat (Demo)',
-            phone: '081234567890'
-          });
-          setStep(24);
-        } catch (regErr) {
-          console.error("Demo registration failed", regErr);
-        }
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
+    loginAsDemo('owner');
+    setStep(24);
   };
 
   return (
