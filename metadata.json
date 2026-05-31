@@ -1,0 +1,6 @@
+{
+  "name": "PropertiJuara",
+  "description": "Platform pencarian and pengelolaan kontrakan petak yang memudahkan pencari and pemilik properti.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
