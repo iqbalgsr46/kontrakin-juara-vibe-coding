@@ -2,7 +2,7 @@ import { Dispatch, SetStateAction, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 
 export default function TenantLogin({ setStep }: { setStep: Dispatch<SetStateAction<number>> }) {
-  const { loginWithEmail, loginWithGoogle, error, clearError, loading } = useAuth();
+  const { loginWithEmail, loginWithGoogle, registerWithEmail, error, clearError, loading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -30,6 +30,29 @@ export default function TenantLogin({ setStep }: { setStep: Dispatch<SetStateAct
       setStep(9);
     } catch {
       // Error is handled by AuthContext
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    clearError();
+    setIsSubmitting(true);
+    try {
+      await loginWithEmail('tenant_demo@kontrakin.com', 'demo1234', 'tenant');
+      setStep(9);
+    } catch (err: any) {
+      if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.message === 'Profile not found') {
+        try {
+          await registerWithEmail('tenant_demo@kontrakin.com', 'demo1234', 'tenant', {
+            displayName: 'Budi (Pencari Demo)',
+            phone: '081234567891'
+          });
+          setStep(9);
+        } catch (regErr) {
+          console.error("Demo registration failed", regErr);
+        }
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -140,10 +163,21 @@ export default function TenantLogin({ setStep }: { setStep: Dispatch<SetStateAct
               type="button" 
               onClick={handleGoogleLogin}
               disabled={isSubmitting}
-              className="w-full h-[48px] bg-[#f9f9f9] text-[#1a1c1c] border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] font-sans font-semibold text-[14px] leading-[20px] flex items-center justify-center gap-2 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#1a1c1c] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all cursor-pointer disabled:opacity-50"
+              className="w-full h-[48px] bg-[#f9f9f9] text-[#1a1c1c] border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] font-sans font-semibold text-[14px] leading-[20px] flex items-center justify-center gap-2 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#1a1c1c] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all cursor-pointer disabled:opacity-50 mb-2"
             >
               <span className="material-symbols-outlined text-[16px] md:text-[20px]">account_circle</span>
               Masuk dengan Google
+            </button>
+
+            {/* DEMO BUTTON */}
+            <button 
+              type="button" 
+              onClick={handleDemoLogin}
+              disabled={isSubmitting}
+              className="w-full h-[48px] bg-[#006a34] text-white border-[3px] border-[#1a1c1c] shadow-[4px_4px_0_0_#1a1c1c] font-sans font-semibold text-[14px] leading-[20px] flex items-center justify-center gap-2 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#1a1c1c] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all cursor-pointer disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-[20px]">play_circle</span>
+              Gunakan Akun Demo (Penghuni)
             </button>
           </form>
 
